@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Marks - Exam System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .marks-container {
+            max-width: 1000px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .marks-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .marks-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .marks-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .marks-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border: none;
+        }
+
+        .marks-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .marks-table tbody tr {
+            transition: background 0.3s ease;
+        }
+
+        .marks-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .marks-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .score-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .score-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .score-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="max-width: 1100px;">
+        <div class="marks-container">
+            <div class="header">
+                <div>
+                    <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+                </div>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+            <h2>📊 All Exam Marks</h2>
+            
+            {% if scores %}
+                <table class="marks-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Exam Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for score in scores %}
+                            {% set percentage = (score.score * 100 / score.total_questions)|int %}
+                            {% if percentage >= 70 %}
+                                {% set badge_class = "score-high" %}
+                            {% elif percentage >= 50 %}
+                                {% set badge_class = "score-medium" %}
+                            {% else %}
+                                {% set badge_class = "score-low" %}
+                            {% endif %}
+                            <tr>
+                                <td>{{ score.user_name }}</td>
+                                <td>{{ score.user_email }}</td>
+                                <td><span class="score-badge {{ badge_class }}">{{ score.score }}/{{ score.total_questions }}</span></td>
+                                <td><strong>{{ percentage }}%</strong></td>
+                                <td>{{ score.exam_date }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data">
+                    📭 No exam records found. Complete an exam to see marks here!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
